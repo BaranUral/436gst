@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Data-Flow Codenames</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <button type="button" id="helpBtn" class="help-button" aria-label="Open data-flow reference">?</button>
+
+    <section id="startScreen" class="start-screen">
+      <div class="start-panel">
+        <p class="modal-kicker">Data-Flow Codenames</p>
+        <h1>Multiplayer setup</h1>
+        <p id="connectionStatus" class="setup-note">Connect, create a room on the host screen, or join from another tab.</p>
+        <div class="room-code-display hidden" id="roomCodeDisplay">Room Code: <strong id="roomCodeText"></strong></div>
+        <div class="start-actions">
+          <button type="button" id="createRoomBtn" class="send-button">Create Room</button>
+          <button type="button" id="showJoinBtn">Join Room</button>
+        </div>
+        <div id="modePicker" class="mode-picker hidden" aria-label="Game mode">
+          <label>
+            <input type="radio" name="gameMode" value="teams" checked />
+            <span>2 vs 2</span>
+          </label>
+          <label>
+            <input type="radio" name="gameMode" value="solo" />
+            <span>1 Agent + 3 Players</span>
+          </label>
+        </div>
+        <div id="joinPanel" class="join-panel hidden">
+          <input id="roomCodeInput" type="text" inputmode="numeric" autocomplete="off" placeholder="ROOM CODE" />
+          <button type="button" id="joinRoomBtn" class="send-button">Join</button>
+        </div>
+        <p id="setupMessage" class="setup-message"></p>
+      </div>
+    </section>
+
+    <section id="roleScreen" class="role-screen hidden">
+      <div class="role-panel">
+        <p class="modal-kicker">Choose Role</p>
+        <h1>Choose a role</h1>
+        <p id="roleMessage" class="setup-message"></p>
+        <div class="role-grid">
+          <button type="button" class="role-card red-role" data-role="red-agent">Red Agent</button>
+          <button type="button" class="role-card blue-role" data-role="blue-agent">Blue Agent</button>
+          <button type="button" class="role-card red-role player-role" data-role="red-player">Red Player</button>
+          <button type="button" class="role-card blue-role player-role" data-role="blue-player">Blue Player</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="warmupPanel" class="warmup-panel hidden">
+      <div class="warmup-shell">
+        <header class="title-bar">
+          <div>
+            <p id="warmupPhase">Warm-up</p>
+            <h1>Data-flow warm-up</h1>
+          </div>
+          <div class="title-actions">
+            <button type="button" id="restartWarmupBtn">Restart Warm-up</button>
+            <button type="button" id="startAfterWarmupBtn" class="send-button">Start Full Game</button>
+          </div>
+        </header>
+        <div class="round-strip warmup-strip">
+          <div>
+            <span>Current warm-up clue</span>
+            <strong id="warmupClue">Waiting</strong>
+          </div>
+          <div>
+            <span>Status</span>
+            <strong id="warmupStatus">Host can start a synchronized warm-up.</strong>
+          </div>
+          <div>
+            <span>Progress</span>
+            <strong id="warmupProgress">0/3</strong>
+          </div>
+        </div>
+        <div id="warmupCluePanel" class="warmup-controls">
+          <input id="warmupClueInput" type="text" autocomplete="off" placeholder="WARM-UP CLUE..." />
+          <select id="warmupClueNumber" aria-label="Warm-up clue number"></select>
+          <button type="button" id="warmupGuidedClueBtn">Use Warm-up Clue</button>
+          <button type="button" class="send-button" id="warmupSubmitClueBtn">Submit Clue</button>
+        </div>
+        <div id="warmupGuessControls" class="warmup-controls">
+          <input id="warmupJustificationInput" type="text" autocomplete="off" placeholder="This is a c-use reached from a matching definition." />
+          <button type="button" class="send-button" id="warmupSubmitGuessBtn">Submit Guess</button>
+          <button type="button" id="warmupPassBtn">Pass</button>
+        </div>
+        <div id="warmupBoard" class="card-grid warmup-board"></div>
+      </div>
+    </section>
+
+    <main id="gameScreen" class="prototype-shell hidden">
+      <section class="score-card blue-score" aria-label="Blue team status">
+        <span class="team-pill">Blue Team</span>
+        <strong id="blueRemaining">0</strong>
+        <span>cards remaining</span>
+      </section>
+
+      <section class="board-stage" aria-label="Data-Flow Codenames game board">
+        <header class="title-bar">
+          <div>
+            <p id="roleIndicator">Public Host Screen</p>
+            <h1>Data-Flow Codenames</h1>
+          </div>
+          <div class="title-actions">
+            <button type="button" id="changeRoleBtn">Change Role</button>
+            <button type="button" id="warmupStartBtn">Warm-up</button>
+            <button type="button" id="newGameBtn">New Game</button>
+          </div>
+        </header>
+
+        <div class="round-strip">
+          <div>
+            <span>Room</span>
+            <strong id="gameRoomCode">No room</strong>
+          </div>
+          <div>
+            <span>Your role</span>
+            <strong id="yourRoleInfo">No role selected</strong>
+          </div>
+          <div>
+            <span>Current clue</span>
+            <strong id="currentClue">Waiting for clue</strong>
+          </div>
+          <div>
+            <span>Active team</span>
+            <strong id="activeTeam">Red Team</strong>
+          </div>
+          <div>
+            <span>Guesses</span>
+            <strong id="guessInfo">No active guesses</strong>
+          </div>
+        </div>
+
+        <div id="gameRoomBanner" class="room-code-display hidden">Room Code: <strong id="gameRoomCodeBig"></strong></div>
+
+        <div id="gameOverBanner" class="game-over-banner hidden">
+          <strong id="winnerText"></strong>
+        </div>
+
+        <div class="board-frame">
+          <div id="board" class="card-grid"></div>
+        </div>
+      </section>
+
+      <section class="score-card red-score" aria-label="Red team status">
+        <span class="team-pill">Red Team</span>
+        <strong id="redRemaining">0</strong>
+        <span>cards remaining</span>
+      </section>
+
+      <aside class="game-log-panel" aria-label="Game log">
+        <div class="log-header">
+          <div>
+            <p>Game Log</p>
+            <h2>Reveal Feed</h2>
+          </div>
+        </div>
+        <div id="gameLog" class="game-log"></div>
+        <div class="coverage-box">
+          <p>Coverage Tracker</p>
+          <div id="coverageTracker"></div>
+        </div>
+      </aside>
+    </main>
+
+    <footer class="command-bar hidden" aria-label="Game commands">
+      <div class="command-status">
+        <span id="phaseLabel">Setup</span>
+        <strong id="phaseHelp">Create or join a room.</strong>
+      </div>
+      <div id="cluePanel" class="clue-panel">
+        <input id="commandInput" type="text" autocomplete="off" placeholder="ENTER CLUE WORD..." />
+        <select id="clueNumber" aria-label="Clue number"></select>
+        <button type="button" id="guidedClueBtn">Use Guided Clue</button>
+        <button type="button" class="send-button" id="primaryAction">Submit Clue</button>
+      </div>
+      <div id="guessControls" class="guess-controls">
+        <input id="justificationInput" type="text" autocomplete="off" placeholder="This is a c-use reachable from a clear definition path." />
+        <button type="button" class="send-button" id="submitGuessBtn">Submit Guess</button>
+        <button type="button" id="passBtn">Pass</button>
+      </div>
+    </footer>
+
+    <section id="rulesModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="rulesTitle">
+      <div class="modal-card">
+        <p class="modal-kicker">Teaching Preamble</p>
+        <h2 id="rulesTitle">Data-Flow Reference Card</h2>
+        <div class="reference-card">
+          <div class="example-code" aria-label="Worked code example">
+            <div><span>1</span><code>total = 0</code><strong>D</strong></div>
+            <div><span>2</span><code>if (total &gt; limit):</code><strong>p-use</strong></div>
+            <div><span>3</span><code>total = total + 1</code><strong>c-use + D</strong></div>
+            <div><span>4</span><code>print(total)</code><strong>c-use</strong></div>
+          </div>
+          <div class="reference-notes">
+            <p><strong>Definition (D):</strong> a variable receives or is assigned a value.</p>
+            <p><strong>c-use:</strong> a variable is used in computation, assignment expression, return, output, or function call.</p>
+            <p><strong>p-use:</strong> a variable is used in a predicate or condition that controls flow, such as if or while.</p>
+            <p><strong>DU pair:</strong> a definition connected to a later use of the same variable.</p>
+            <p><strong>Clear path:</strong> valid only if the same variable is not redefined between the definition and the use.</p>
+          </div>
+        </div>
+        <div class="path-grid">
+          <div>
+            <strong>Worked example</strong>
+            <span>Line 1 is D(total). Line 2 is p-use(total). Line 3 is c-use(total) and a new D(total). Line 4 is c-use(total).</span>
+          </div>
+          <div>
+            <strong>Clear paths</strong>
+            <span>Valid: Line 1 -> Line 2. Invalid: Line 1 -> Line 4, because Line 3 redefines total first. Valid: Line 3 -> Line 4.</span>
+          </div>
+        </div>
+        <button type="button" class="send-button wide" id="closeRulesBtn">Continue to Game Setup</button>
+      </div>
+    </section>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
